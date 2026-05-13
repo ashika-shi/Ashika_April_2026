@@ -1,0 +1,207 @@
+Day 11 – Alerts in Playwright (Detailed)
+
+
+
+1. What is a Dialog in Playwright?
+
+In Playwright, alerts are called Dialogs.
+
+👉 Types of dialogs:
+
+alert
+confirm
+prompt
+
+syntax:
+page.on('dialog', handler)
+
+
+---------------------------------------------------------------
+ 2. Why Dialog Handling is Important?
+
+👉 If you don’t handle alerts:
+❌ Test will hang / fail
+❌ Script cannot continue
+
+📌 Because alerts are blocking
+-----------------------------------------------------------------
+3. Basic Syntax
+page.on('dialog', async dialog => {
+    console.log(dialog.message());
+    await dialog.accept();
+});
+-----------------------------------------------------------------
+🟢 4. Handle alert() (Simple Alert)
+
+👉 Scenario: Click button → alert appears
+
+✅ Example:
+import { test, expect } from '@playwright/test';
+
+test('handle alert', async ({ page }) => {
+
+    await page.goto('https://example.com');
+
+    page.on('dialog', async dialog => {
+        console.log(dialog.type());     // alert
+        console.log(dialog.message());  // alert text
+        await dialog.accept();          // click OK
+    });
+
+    await page.click('#alertButton');
+});
+📌 Methods used:
+dialog.type() → alert / confirm / prompt
+dialog.message() → get alert text
+dialog.accept() → OK
+---------------------------------------------------------------------------------
+🟢 5. Handle confirm() (OK / Cancel)
+
+👉 Scenario: Confirm popup appears
+
+✅ Accept (OK):
+page.on('dialog', async dialog => {
+    await dialog.accept();
+});
+✅ Dismiss (Cancel):
+page.on('dialog', async dialog => {
+    await dialog.dismiss();
+});
+✅ Full Example:
+test('handle confirm', async ({ page }) => {
+
+    await page.goto('https://example.com');
+
+    page.on('dialog', async dialog => {
+        console.log(dialog.type()); // confirm
+        await dialog.dismiss();     // Cancel
+    });
+
+    await page.click('#confirmButton');
+});
+--------------------------------------------------------
+🟢 6. Handle prompt() (Input Box)
+
+👉 Scenario: Prompt asks for input
+
+✅ Example:
+test('handle prompt', async ({ page }) => {
+
+    await page.goto('https://example.com');
+
+    page.on('dialog', async dialog => {
+        console.log(dialog.type()); // prompt
+        await dialog.accept("Prem Kumar");
+    });
+
+    await page.click('#promptButton');
+});
+📌 Important:
+accept("text") → sends input
+dismiss() → cancel
+--------------------------------------------------------
+🟢 7. Real-Time Example (Interview 🔥)
+
+👉 Delete button scenario:
+
+test('delete confirmation', async ({ page }) => {
+
+    await page.goto('https://example.com');
+
+    page.on('dialog', async dialog => {
+        expect(dialog.message()).toContain("Are you sure");
+        await dialog.accept(); // confirm delete
+    });
+
+    await page.click('#deleteBtn');
+
+    // validate deletion
+});
+----------------------------------------------------------------------
+🟢 8. page.on vs page.once (VERY IMPORTANT)
+✅ page.on()
+Listens multiple times
+page.on('dialog', handler);
+✅ page.once()
+Listens only once
+page.once('dialog', async dialog => {
+    await dialog.accept();
+});
+
+📌 Best for single alert
+-------------------------------------------------------------------------
+
+🟢 9. Common Mistakes 🚨
+
+❌ Writing dialog handler after click
+
+await page.click('#btn'); // WRONG ❌
+page.on('dialog', handler);
+
+✔ Correct:
+
+page.on('dialog', handler);
+await page.click('#btn');
+
+❌ Trying to locate alert using locator
+
+page.locator('alert') // WRONG ❌
+
+✔ Alerts are NOT DOM elements
+------------------------------------------------------------------
+
+🟢 10. Advanced Tips 🔥
+✅ Handle multiple dialogs:
+page.on('dialog', async dialog => {
+    console.log(dialog.message());
+    await dialog.accept();
+});
+✅ Assert dialog text:
+page.on('dialog', async dialog => {
+    expect(dialog.message()).toBe("Expected message");
+    await dialog.accept();
+});
+✅ Ignore dialog (not recommended):
+page.on('dialog', async dialog => {
+    await dialog.dismiss();
+});
+----------------------------------------------------------------------------------------
+🟢 11. Interview Questions (Must Know 🔥)
+
+👉 Q: How do you handle alerts in Playwright?
+✔ Using page.on('dialog', callback)
+
+👉 Q: Can we use locator for alerts?
+❌ No (not part of DOM)
+
+👉 Q: What happens if dialog is not handled?
+✔ Test fails / blocks execution
+
+👉 Q: Difference between accept & dismiss?
+✔ accept → OK
+✔ dismiss → Cancel
+
+✅ Final Summary
+
+✔ Alerts = Dialogs in Playwright
+✔ Use page.on('dialog')
+✔ accept() → OK
+✔ dismiss() → Cancel
+✔ accept("text") → Prompt input
+✔ Must handle before triggering action
+
+🎯 Practice Task (Very Important 🔥)
+
+Try this:
+
+test('practice alert', async ({ page }) => {
+
+    await page.goto('https://testautomationpractice.blogspot.com/');
+
+    page.on('dialog', async dialog => {
+        console.log(dialog.message());
+        await dialog.accept();
+    });
+
+    await page.click('#alertBtn');
+});
